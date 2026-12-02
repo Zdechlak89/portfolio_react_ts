@@ -1,58 +1,42 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import MainSection from "./Main";
+import { render, screen, within } from "@testing-library/react";
+import ContactSection from "./ContactSection";
 
-describe("MainSection contact form", () => {
-  it("shows validation errors when submitted empty", async () => {
-    const user = userEvent.setup();
-    render(<MainSection />);
+describe("ContactSection", () => {
+  it("no longer renders a contact form", () => {
+    render(<ContactSection />);
 
-    await user.click(screen.getByRole("button", { name: /send message/i }));
-
-    expect(screen.getByText("Please enter your name.")).toBeInTheDocument();
-    expect(screen.getByText("Please enter your email.")).toBeInTheDocument();
-    expect(
-      screen.getByText("Please enter your message."),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("flags an invalid email while other fields are valid", async () => {
-    const user = userEvent.setup();
-    render(<MainSection />);
+  it("links to email, phone and LinkedIn", () => {
+    render(<ContactSection />);
+    const cards = within(screen.getByRole("list"));
 
-    await user.type(screen.getByLabelText(/name/i), "Emil");
-    await user.type(screen.getByLabelText(/email/i), "not-an-email");
-    await user.type(
-      screen.getByLabelText(/message/i),
-      "This message is long enough.",
+    expect(
+      cards.getByRole("link", { name: /emilaugustynowicz@gmail\.com/i }),
+    ).toHaveAttribute("href", "mailto:emilaugustynowicz@gmail.com");
+    expect(
+      cards.getByRole("link", { name: /\+48 504 904 245/ }),
+    ).toHaveAttribute("href", "tel:+48504904245");
+
+    const linkedIn = cards.getByRole("link", { name: /linkedin/i });
+    expect(linkedIn).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/emil-augustynowicz/",
     );
-    await user.click(screen.getByRole("button", { name: /send message/i }));
+    expect(linkedIn).toHaveAttribute("target", "_blank");
+    expect(linkedIn).toHaveAttribute("rel", "noopener noreferrer");
+  });
 
+  it("shows location as plain text, not a link", () => {
+    render(<ContactSection />);
+
+    expect(screen.getByText("Lublin, Poland")).toBeInTheDocument();
     expect(
-      screen.getByText("Please enter a valid email address."),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText("Please enter your name."),
+      screen.queryByRole("link", { name: /lublin/i }),
     ).not.toBeInTheDocument();
-  });
-
-  it("submits successfully and clears the form with valid input", async () => {
-    const user = userEvent.setup();
-    render(<MainSection />);
-
-    const nameInput = screen.getByLabelText(/name/i);
-    await user.type(nameInput, "Emil");
-    await user.type(screen.getByLabelText(/email/i), "emil@example.com");
-    await user.type(
-      screen.getByLabelText(/message/i),
-      "This message is long enough.",
-    );
-    await user.click(screen.getByRole("button", { name: /send message/i }));
-
-    expect(
-      screen.getByText("Your message has been sent successfully."),
-    ).toBeInTheDocument();
-    expect(nameInput).toHaveValue("");
   });
 });

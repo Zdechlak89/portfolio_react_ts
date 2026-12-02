@@ -1,25 +1,30 @@
 import type { ReactElement } from "react";
 import "./Footer.scss";
-
-const PHONE_NUMBER = "+48 504 904 245";
-const EMAIL_ADDRESS = "emilaugustynowicz@gmail.com";
+import {
+  EMAIL_ADDRESS,
+  EMAIL_HREF,
+  INSTAGRAM_URL,
+  LINKEDIN_URL,
+  PHONE_HREF,
+  PHONE_NUMBER,
+} from "../data/contact";
 
 const CONTACT_LINKS = [
   {
-    href: `tel:${PHONE_NUMBER.replace(/\s+/g, "")}`,
+    href: PHONE_HREF,
     label: PHONE_NUMBER,
     external: false,
   },
   {
-    href: `mailto:${EMAIL_ADDRESS}`,
+    href: EMAIL_HREF,
     label: EMAIL_ADDRESS,
     external: false,
   },
 ];
 
 const SOCIAL_LINKS = [
-  { href: "https://www.linkedin.com/in/emil-augustynowicz/", label: "LinkedIn" },
-  { href: "https://www.instagram.com/emilaugustynowicz/", label: "Instagram" },
+  { href: LINKEDIN_URL, label: "LinkedIn" },
+  { href: INSTAGRAM_URL, label: "Instagram" },
 ];
 
 const Footer = (): ReactElement => {

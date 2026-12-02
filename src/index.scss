@@ -30,8 +30,6 @@
   --color-accent: #0f6bae;
   --color-accent-hover: #0a4e85;
   --color-status-dot: #2e9e6b;
-  --color-error: #b3261e;
-  --color-success: #146c43;
 
   --rail-width: 92px;
   --gutter: 1.5rem;
@@ -562,34 +560,21 @@ button:focus-visible {
 
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 4.5rem;
   align-items: start;
-  margin-top: 2.75rem;
-}
-
-.contact-form__submit-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.form-hint {
-  margin: 0;
-  font-size: 0.8125rem;
-}
-
-.contact-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.375rem;
 }
 
 .contact-intro {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  max-width: 54ch;
+  align-items: flex-start;
+  gap: 1.5rem;
+  max-width: 50ch;
+
+  h2 {
+    margin: 0;
+  }
 
   p {
     margin: 0;
@@ -598,85 +583,93 @@ button:focus-visible {
     color: var(--color-muted);
   }
 
-  &__links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.625rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--color-border);
-
-    a {
-      font-size: 1rem;
-    }
+  &__cta {
+    margin-top: 0.25rem;
   }
 }
 
-.form-group {
+.contact-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  gap: 0.45rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--color-border);
+  border: 1px solid var(--color-border);
+}
 
-  label {
+.contact-card {
+  position: relative;
+  background: var(--color-bg);
+
+  &--wide {
+    grid-column: 1 / -1;
+  }
+
+  > a,
+  &:not(.contact-card--link) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    height: 100%;
+    padding: 1.75rem 1.75rem 2rem;
+  }
+
+  > a {
+    color: inherit;
+    transition: background-color 0.18s ease;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--color-surface);
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: -3px;
+    }
+  }
+
+  &__label {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 0.5rem;
+  }
+
+  &__value {
+    font-size: 1.1875rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    overflow-wrap: anywhere;
+  }
+
+  &__note {
+    font-size: 0.875rem;
+    font-weight: 400;
     color: var(--color-muted);
   }
 
-  input,
-  textarea {
-    width: 100%;
-    border: none;
-    border-bottom: 1px solid var(--color-border-strong);
-    border-radius: 0;
-    padding: 0.65rem 0;
-    font: inherit;
-    font-size: 1rem;
-    color: var(--color-ink);
-    background-color: transparent;
-    transition: border-color 0.18s ease;
-
-    &:focus {
-      outline: none;
-      border-bottom-color: var(--color-accent);
-    }
+  &__arrow {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    font-size: 1.125rem;
+    color: var(--color-muted);
+    transition:
+      transform 0.18s ease,
+      color 0.18s ease;
   }
 
-  textarea {
-    border: 1px solid var(--color-border-strong);
-    border-radius: 2px;
-    padding: 0.75rem;
-    resize: vertical;
-    min-height: 140px;
-
-    &:focus {
-      border-color: var(--color-accent);
-    }
+  > a:hover .contact-card__arrow,
+  > a:focus-visible .contact-card__arrow {
+    color: var(--color-accent);
+    transform: translate(2px, -2px);
   }
-
-  span[role="alert"] {
-    color: var(--color-error);
-    font-size: 0.85rem;
-  }
-}
-
-.contact-form button[type="submit"] {
-  width: fit-content;
-  padding: 0.875rem 1.625rem;
-  background: var(--color-accent);
-  color: #fff;
-  font-weight: 500;
-  border: none;
-  border-radius: 2px;
-}
-.contact-form button[type="submit"]:hover {
-  background: var(--color-accent-hover);
-}
-
-.success-message {
-  margin: 0;
-  color: var(--color-success);
-  font-weight: 600;
 }
 
 @media (max-width: 900px) {
@@ -690,10 +683,10 @@ button:focus-visible {
 
   .contact-layout {
     grid-template-columns: 1fr;
+    gap: 2.5rem;
   }
 
   .contact-intro {
-    order: -1;
     max-width: none;
   }
 }
@@ -747,7 +740,7 @@ button:focus-visible {
     grid-template-columns: 1fr;
   }
 
-  .contact-form {
-    padding: 0;
+  .contact-cards {
+    grid-template-columns: 1fr;
   }
 }

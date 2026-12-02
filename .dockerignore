@@ -6,3 +6,9 @@ e2e
 .git
 .vscode
 *.md
+.env
+.env.*
+.github
+.gitlab-ci.yml
+.claude
+coverage

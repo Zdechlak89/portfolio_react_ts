@@ -6,11 +6,14 @@
 #
 # Required CI/CD variables (Settings -> CI/CD -> Variables), all Masked,
 # and Protected so they only expose on the protected default branch:
-#   SSH_HOST         57.128.218.231
+#   SSH_HOST         server IP or hostname
 #   SSH_USER         deploy user on the server
 #   SSH_PRIVATE_KEY  private half of the dedicated deploy key (File or Var)
 #   SSH_PORT         optional, defaults to 22
 #   DEPLOY_PATH      absolute path to the repo checkout on the server
+#   SSH_KNOWN_HOSTS  recommended: output of `ssh-keyscan -p <port> <host>`,
+#                    verified out of band. Without it the host key is
+#                    trusted on first use (ssh-keyscan), which can be spoofed.
 
 stages: [test, deploy]
 
@@ -45,6 +48,12 @@ lint:
     - *install
     - npm run lint
 
+audit:
+  stage: test
+  script:
+    - *install
+    - npm audit --audit-level=high
+
 build:
   stage: test
   script:
@@ -62,7 +71,7 @@ unit:
 
 e2e:
   stage: test
-  image: mcr.microsoft.com/playwright:v1.61.1-jammy
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   variables:
     CI: "true"
   script:
@@ -88,7 +97,13 @@ deploy:
     - eval "$(ssh-agent -s)"
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - ssh-keyscan -p "${SSH_PORT:-22}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+    - |
+      if [ -n "${SSH_KNOWN_HOSTS:-}" ]; then
+        echo "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+      else
+        echo "WARNING: SSH_KNOWN_HOSTS not set, trusting host key on first use" >&2
+        ssh-keyscan -p "${SSH_PORT:-22}" "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+      fi
   script:
     - |
       ssh -p "${SSH_PORT:-22}" "$SSH_USER@$SSH_HOST" "

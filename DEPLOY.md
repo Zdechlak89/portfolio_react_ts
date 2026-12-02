@@ -30,10 +30,13 @@ Then it polls `https://cv.emilaugustynowicz.pl` for a `200 OK` as a smoke test.
    ```
 
 3. In the GitHub repo → **Settings → Secrets and variables → Actions**, add:
-   - `SSH_HOST` — `57.128.218.231`
+   - `SSH_HOST` — your server's IP
    - `SSH_USER` — the deploy user on the server
    - `SSH_PRIVATE_KEY` — contents of `deploy_key` (the private half)
    - `SSH_PORT` — only if not port 22
+   - `SSH_HOST_FINGERPRINT` — recommended: the server's SHA256 host key
+     fingerprint (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the
+     server), so the deploy refuses to talk to an impostor host
    - `DEPLOY_PATH` — absolute path to the repo checkout on the server, e.g.
      `/home/<user>/portfolio_react_ts`
 4. Push to `master` — the **Deploy to production** job in the Actions tab
@@ -102,7 +105,7 @@ docker compose up -d --build
 
 ### 5. DNS
 
-Add an **A record**: `cv` → `57.128.218.231` (same IP `emilaugustynowicz.pl`
+Add an **A record**: `cv` → your server's IP (same IP `emilaugustynowicz.pl`
 already resolves to), or a CNAME to `emilaugustynowicz.pl` if you prefer.
 Caddy will provision the Let's Encrypt certificate for
 `cv.emilaugustynowicz.pl` automatically on first request once DNS resolves.
